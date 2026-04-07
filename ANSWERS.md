@@ -20,7 +20,7 @@ Operaciones costosas como la subida de documentación técnica masiva o generaci
 - **Arquitectura de Red (VPC):** Aislaría el RDS y las Lambdas en subredes privadas, comunicándose con servicios externos (como S3 para documentación técnica) a través de **VPC Endpoints** para evitar la internet pública.
 - **AWS Secrets Manager:** Eliminaría el uso de archivos `.env` locales para gestionar las credenciales de la DB y las claves JWT de forma segura y rotativa.
 
-- **Containerización local (Docker + Docker Compose):** El entorno de desarrollo completo — aplicación y base de datos — está orquestado con Docker Compose. La imagen `maintenance-api-app` ejecuta `serverless offline` dentro del container, mientras que `maintenance-api-db` levanta PostgreSQL 15 con el seed automático desde `init.sql`. Esto elimina dependencias locales de Node.js y garantiza entornos reproducibles entre desarrolladores.
+- **Containerización local (Docker + Docker Compose):** El entorno de desarrollo completo — aplicación y base de datos — está orquestado con Docker Compose. El container `mtto-app` ejecuta `serverless offline` dentro del container vía `dumb-init`, mientras que `mtto-db` levanta PostgreSQL 15 con el seed automático desde `init.sql` (las contraseñas ya están insertadas con hash bcrypt, sin necesidad de migración manual). El archivo `docker.env` se excluye del control de versiones (`.gitignore`) por seguridad, siguiendo las recomendaciones de GitHub Secret Scanning. Esto elimina dependencias locales de Node.js y garantiza entornos reproducibles entre desarrolladores.
 
 ---
 

@@ -49,27 +49,26 @@ npm run docker:up
 ```
 
 Questo comando avvia due container:
-- **`maintenance-api-db`** — PostgreSQL 15, con schema e seed inizializzati automaticamente da `init.sql`
-- **`maintenance-api-app`** — API Node.js 20, compilata e avviata con `serverless offline` in ascolto su `0.0.0.0:3000`
+- **`mtto-db`** — PostgreSQL 15, con schema e seed (con password già bcrypt-hashate) inizializzati automaticamente da `init.sql`
+- **`mtto-app`** — API Node.js 20, compilata e avviata con `serverless offline` in ascolto su `0.0.0.0:3000`
 
 Il server sarà disponibile su `http://localhost:3000`. Il prefisso di stage è `/DESA`.
 
 Connessione al database (per client esterni, es. DBeaver):
 - Host: `localhost`
 - Porta: `5432`
-- Database: `kepler`
+- Database: `postgres`
 - Utente: `postgres`
 - Password: `postgres`
 
-### 2. Migrare le password in bcrypt (solo primo avvio)
+> **Nota sicurezza:** il file `docker.env` è elencato nel `.gitignore` e non viene versionato. Prima di avviare i container, crearlo nella root del progetto con il seguente contenuto (sostituire il valore di `GROQ_API_KEY` con la propria chiave):
+> ```
+> POSTGRESQL_CREDENTIALS='{"host":"postgres","port":5432,"database":"postgres","user":"postgres","password":"postgres","max":10,"idleTimeoutMillis":30000,"connectionTimeoutMillis":2000}'
+> JWT_SECRET='<segreto-jwt-sicuro>'
+> GROQ_API_KEY='<la-tua-chiave-groq>'
+> ```
 
-Il seed iniziale crea gli utenti con password in testo chiaro. Eseguire la migrazione **dentro il container**:
-
-```bash
-docker exec maintenance-api-app npm run migrate-passwords-bcrypt
-```
-
-### 3. Verificare lo stato dei container
+### 2. Verificare lo stato dei container
 
 ```bash
 docker-compose ps
@@ -83,7 +82,7 @@ npm run docker:logs
 docker-compose logs -f app
 ```
 
-### 4. Ricostruire l'immagine dopo modifiche al codice
+### 3. Ricostruire l'immagine dopo modifiche al codice
 
 ```bash
 npm run docker:rebuild
@@ -91,7 +90,7 @@ npm run docker:rebuild
 docker-compose up -d --build
 ```
 
-### 5. Fermare e rimuovere i container
+### 4. Fermare e rimuovere i container
 
 ```bash
 npm run docker:down
@@ -117,7 +116,7 @@ npm install
 npm start
 ```
 
-Il server si avvierà su `http://localhost:3000` con stage `/DESA`.
+Il server si avvierà su `http://localhost:3001` con stage `/DESA`.
 
 ### 3. Eseguire i test
 
@@ -133,10 +132,11 @@ I test sono scritti in stile BDD con jest-cucumber e coprono i casi d'uso princi
 
 | Script | Descrizione |
 |---|---|
-| `npm start` | Avvia il server locale con serverless-offline |
+| `npm start` | Avvia il server locale con serverless-offline (porta 3001) |
+| `npm run start:docker` | Avvia l'app compilata dentro il container Docker (`node dist/...`) |
 | `npm test` | Esegue i test con coverage |
 | `npm run build` | Compila TypeScript → `dist/` |
-| `npm run migrate-passwords-bcrypt` | Migra le password in bcrypt (locale) |
+| `npm run lint` | Esegue l'analisi statica ESLint su `src/` |
 | `npm run docker:up` | Avvia tutti i container (`docker-compose up -d`) |
 | `npm run docker:down` | Ferma e rimuove i container |
 | `npm run docker:rebuild` | Ricostruisce l'immagine e riavvia i container |
@@ -158,7 +158,7 @@ Le credenziali seguenti sono create automaticamente dal file `init.sql` al primo
 | `user2` | `hash2` | Cliente 2 Relacional | technician |
 | `user3` | `hash3` | Cliente 3 Relacional | operator |
 
-> **Nota:** le stringhe `hash1`, `hash2`, `hash3` sono le password in testo chiaro da inserire nel login. Dopo aver eseguito `npm run migrate-passwords-bcrypt` vengono sostituite con hash bcrypt e continuano a funzionare normalmente tramite `bcrypt.compare`.
+> **Nota:** il file `init.sql` inserisce le password già sotto forma di hash bcrypt (`$2b$10$...`). Non è necessario eseguire alcuna migrazione al primo avvio. Le stringhe `hash1`, `hash2`, `hash3` sono le password in testo chiaro da usare nel login; la verifica avviene via `bcrypt.compare`.
 
 ### Ottenere un JWT
 
