@@ -16,7 +16,7 @@
 #avoid openapi.json
 # openapi.json
 
-package-lock.json
+#package-lock.json
 yarn.lock
 
 # Generated files
