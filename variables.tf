@@ -50,3 +50,8 @@ variable "db_username" {
   type        = string
   default     = "postgres"
 }
+
+variable "aws_profile" {
+  type    = string
+  default = "rel"
+}
